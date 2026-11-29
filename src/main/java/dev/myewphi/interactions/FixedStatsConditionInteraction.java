@@ -53,6 +53,7 @@ public class FixedStatsConditionInteraction extends StatsConditionBaseInteractio
     protected void firstRun(@Nonnull InteractionType type, @Nonnull InteractionContext context, @Nonnull CooldownHandler cooldownHandler) {
         CommandBuffer<EntityStore> commandBuffer = context.getCommandBuffer();
         assert commandBuffer != null;
+
         Int2FloatMap effectiveCosts = this.costs;
         if (this.useAbilityCost) {
             effectiveCosts = AbilityCastUtil.resolveCostMap(context, false);
