@@ -7,7 +7,6 @@ import com.hypixel.hytale.math.util.FastRandom;
 
 import javax.annotation.Nonnull;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class ScrambledQueueProp extends Prop {

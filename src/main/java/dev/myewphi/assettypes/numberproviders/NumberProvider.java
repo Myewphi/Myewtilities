@@ -1,0 +1,50 @@
+package dev.myewphi.assettypes.numberproviders;
+
+import com.hypixel.hytale.assetstore.AssetExtraInfo;
+import com.hypixel.hytale.assetstore.AssetRegistry;
+import com.hypixel.hytale.assetstore.AssetStore;
+import com.hypixel.hytale.assetstore.codec.AssetCodecMapCodec;
+import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
+import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
+import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.server.core.entity.InteractionContext;
+
+import javax.annotation.Nonnull;
+
+public abstract class NumberProvider implements JsonAssetWithMap<String, DefaultAssetMap<String, NumberProvider>> {
+
+    public static final String ASSET_PATH = "Asset/NumberProvider";
+    private static AssetStore<String, NumberProvider, DefaultAssetMap<String, NumberProvider>> ASSET_STORE;
+
+    protected String id;
+    protected AssetExtraInfo.Data data;
+
+    @Nonnull
+    public static final AssetCodecMapCodec<String, NumberProvider> CODEC = new AssetCodecMapCodec<>(
+            Codec.STRING,
+            (t, k) -> t.id = k, t -> t.id,
+            (t, data) -> t.data = data, t -> t.data
+    );
+
+    @Nonnull
+    public static AssetStore<String, NumberProvider, DefaultAssetMap<String, NumberProvider>> getAssetStore() {
+        if (ASSET_STORE == null) {
+            ASSET_STORE = AssetRegistry.getAssetStore(NumberProvider.class);
+        }
+
+        return ASSET_STORE;
+    }
+
+    public NumberProvider() {
+    }
+
+    public NumberProvider(@Nonnull String id) {
+        this.id = id;
+    }
+
+    public String getId() {
+        return this.id;
+    }
+
+    public abstract double calculate(@Nonnull InteractionContext context);
+}

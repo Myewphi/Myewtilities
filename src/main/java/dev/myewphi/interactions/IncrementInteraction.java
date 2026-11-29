@@ -11,12 +11,11 @@ import com.hypixel.hytale.server.core.command.system.arguments.types.RelativeInt
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.transaction.ItemStackSlotTransaction;
-import com.hypixel.hytale.server.core.inventory.transaction.ItemStackTransaction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.SimpleInstantInteraction;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import dev.myewphi.Myewtilities;
+import dev.myewphi.assettypes.numberproviders.NumberProvider;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -33,9 +32,18 @@ public class IncrementInteraction extends SimpleInstantInteraction {
             )
             .documentation("A value that is incremented")
             .add()
+            .appendInherited(
+                    new KeyedCodec<>("NumberProvider", NumberProvider.CODEC),
+                    (o, v) -> o.numberProvider = v,
+                    o -> o.numberProvider,
+                    (interaction, parent) -> interaction.numberProvider = parent.numberProvider
+            )
+            .documentation("WIP")
+            .add()
             .build();
 
     protected RelativeInteger incrementValue = new RelativeInteger(0, true);
+    protected NumberProvider numberProvider = null;
 
     @Override
     protected void firstRun(@Nonnull InteractionType type, @Nonnull InteractionContext context, @Nonnull CooldownHandler cooldownHandler) {
@@ -52,10 +60,10 @@ public class IncrementInteraction extends SimpleInstantInteraction {
 
             if(testMetadataInt == null){
                 playerRefComponent.sendMessage(Message.raw("Test: Null"));
-                stack = stack.withMetadata("Increment", Codec.INTEGER, 1);
+                stack = stack.withMetadata("Increment", Codec.DOUBLE, numberProvider.calculate(context));
             } else {
                 playerRefComponent.sendMessage(Message.raw("Test: " + testMetadataInt));
-                stack = stack.withMetadata("Increment", Codec.INTEGER, testMetadataInt + 1);
+                stack = stack.withMetadata("Increment", Codec.DOUBLE, testMetadataInt + numberProvider.calculate(context));
             }
 
             ItemStackSlotTransaction transaction = context.getHeldItemContainer().setItemStackForSlot(
