@@ -32,6 +32,9 @@ public class ConstantNumberProvider extends NumberProvider {
     double value = 0;
 
     protected ConstantNumberProvider() { }
+    public ConstantNumberProvider(double value) {
+        this.value = value;
+    }
     public ConstantNumberProvider(String id) {
         super(id);
     }

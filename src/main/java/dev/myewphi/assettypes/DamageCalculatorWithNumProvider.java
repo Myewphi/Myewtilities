@@ -5,11 +5,14 @@ import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.EnumCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import com.hypixel.hytale.codec.schema.metadata.ui.UIEditorSectionStart;
 import com.hypixel.hytale.codec.validation.Validators;
 import com.hypixel.hytale.math.util.MathUtil;
+import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.modules.entity.damage.DamageCause;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
+import com.hypixel.hytale.server.core.modules.interaction.interaction.config.RootInteraction;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.server.combat.DamageClass;
-import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.objects.*;
 
 import javax.annotation.Nonnull;
@@ -19,7 +22,7 @@ import java.util.*;
 public class DamageCalculatorWithNumProvider {
     public static final BuilderCodec<DamageCalculatorWithNumProvider> CODEC = BuilderCodec.builder(DamageCalculatorWithNumProvider.class, DamageCalculatorWithNumProvider::new)
             .appendInherited(
-                    new KeyedCodec<>("Type", DamageCalculatorWithNumProvider.Type.CODEC),
+                    new KeyedCodec<>("Type", Type.CODEC),
                     (DamageCalculatorWithNumProvider, type) -> DamageCalculatorWithNumProvider.type = type,
                     DamageCalculatorWithNumProvider -> DamageCalculatorWithNumProvider.type,
                     (DamageCalculatorWithNumProvider, parent) -> DamageCalculatorWithNumProvider.type = parent.type
@@ -33,9 +36,9 @@ public class DamageCalculatorWithNumProvider {
             .add()
             .appendInherited(
                     new KeyedCodec<>("BaseDamage", new ArrayCodec<>(DamageValueWithNumProvider.CODEC, DamageValueWithNumProvider[]::new)),
-                    (item, s) -> item.baseDamage = s,
-                    item -> item.baseDamage,
-                    (item, parent) -> item.baseDamage = parent.baseDamage
+                    (calc, value) -> calc.baseDamage = value,
+                    calc -> calc.baseDamage,
+                    (calc, parent) -> calc.baseDamage = parent.baseDamage
             )
             .add()
             .appendInherited(
@@ -52,7 +55,7 @@ public class DamageCalculatorWithNumProvider {
                     (DamageCalculatorWithNumProvider, parent) -> DamageCalculatorWithNumProvider.sequentialModifierMinimum = parent.sequentialModifierMinimum
             )
             .add()
-            .<Float>appendInherited(
+            .appendInherited(
                     new KeyedCodec<>("RandomPercentageModifier", Codec.FLOAT),
                     (DamageCalculatorWithNumProvider, randomPercentageModifier) -> DamageCalculatorWithNumProvider.randomPercentageModifier = randomPercentageModifier,
                     DamageCalculatorWithNumProvider -> DamageCalculatorWithNumProvider.randomPercentageModifier,
@@ -60,24 +63,15 @@ public class DamageCalculatorWithNumProvider {
             )
             .addValidator(Validators.greaterThanOrEqual(0.0F))
             .add()
-            .afterDecode(asset -> {
-                if (asset.baseDamageRaw != null) {
-                    asset.baseDamage = new Int2FloatOpenHashMap();
-                    Iterator i$ = asset.baseDamageRaw.object2FloatEntrySet().iterator();
+            .afterDecode((asset) -> {
 
-                    while (i$.hasNext()) {
-                        Object2FloatMap.Entry<String> entry = (Object2FloatMap.Entry<String>)i$.next();
-                        int index = DamageCause.getAssetMap().getIndex((String)entry.getKey());
-                        asset.baseDamage.put(index, entry.getFloatValue());
-                    }
-                }
             })
             .build();
-    protected DamageCalculatorWithNumProvider.Type type = DamageCalculatorWithNumProvider.Type.ABSOLUTE;
+    protected Type type = Type.ABSOLUTE;
     @Nonnull
     protected DamageClass damageClass = DamageClass.UNKNOWN;
+    
     protected DamageValueWithNumProvider[] baseDamage;
-    protected Object2FloatMap<String> baseDamageRaw;
     protected float sequentialModifierStep;
     protected float sequentialModifierMinimum;
     protected float randomPercentageModifier;
@@ -86,10 +80,8 @@ public class DamageCalculatorWithNumProvider {
     }
 
     @Nullable
-    public Object2FloatMap<DamageCause> calculateDamage(double durationSeconds) {
-        System.out.println("THIS IS TEST");
-
-        if (this.baseDamageRaw != null && !this.baseDamageRaw.isEmpty()) {
+    public Object2FloatMap<DamageCause> calculateDamage(double durationSeconds, InteractionContext context) {
+        if (this.baseDamage != null && this.baseDamage.length > 0) {
             Object2FloatMap<DamageCause> outDamage = new Object2FloatOpenHashMap<>(this.baseDamage.length);
             float randomPercentageModifier = MathUtil.randomFloat(-this.randomPercentageModifier, this.randomPercentageModifier);
             Iterator<DamageValueWithNumProvider> damageIterator = Arrays.stream(this.baseDamage).iterator();
@@ -97,7 +89,7 @@ public class DamageCalculatorWithNumProvider {
             while (damageIterator.hasNext()) {
                 DamageValueWithNumProvider entry = damageIterator.next();
                 DamageCause damageCause = DamageCause.getAssetMap().getAsset(entry.damageCause);
-                float value = (float) entry.numberProvider.calculate(null);
+                float value = (float) entry.numberProvider.calculate(context);
                 float damage = this.scaleDamage(durationSeconds, value);
                 damage += damage * randomPercentageModifier;
                 outDamage.put(damageCause, damage);
@@ -116,25 +108,7 @@ public class DamageCalculatorWithNumProvider {
         };
     }
 
-    /**
-
-     * <p><strong>Hytale API docs:</strong></p>
-
-     * Computes the deterministic min/max damage total this calculator would produce for the given
-
-     * duration. Sums base damage across causes, applies duration scaling per DamageCalculatorWithNumProvider.Type, and
-
-     * expands randomPercentageModifier into the two ends of its range without sampling.
-
-     *
-
-     * @param durationSeconds the runtime of the interaction producing the damage
-
-     * @param out two-element array; index 0 receives min, index 1 receives max
-
-     */
-
-    public void computeDamageRange(double durationSeconds, @Nonnull float[] out) {
+    public void computeDamageRange(double durationSeconds, InteractionContext context, @Nonnull float[] out) {
         if (this.baseDamage.length == 0) {
             out[0] = 0.0F;
             out[1] = 0.0F;
@@ -144,7 +118,7 @@ public class DamageCalculatorWithNumProvider {
 
             while (damageIterator.hasNext()) {
                 DamageValueWithNumProvider entry = (DamageValueWithNumProvider) damageIterator.next();
-                scaled += this.scaleDamage(durationSeconds, (float) entry.numberProvider.calculate(null));
+                scaled += this.scaleDamage(durationSeconds, (float) entry.numberProvider.calculate(context));
             }
 
             out[0] = scaled * (1.0F - this.randomPercentageModifier);
@@ -152,7 +126,17 @@ public class DamageCalculatorWithNumProvider {
         }
     }
 
-    public DamageCalculatorWithNumProvider.Type getType() {
+    Object2FloatMap<String> damageValueToObject2FloatMap(DamageValueWithNumProvider[] damageValues){
+        Object2FloatOpenHashMap<String> map = new Object2FloatOpenHashMap<>();
+
+        for(DamageValueWithNumProvider damageValue : damageValues){
+            map.put(damageValue.damageCause, (float) damageValue.numberProvider.calculate(null));
+        }
+
+        return map;
+    }
+
+    public Type getType() {
         return this.type;
     }
 
@@ -183,7 +167,7 @@ public class DamageCalculatorWithNumProvider {
             } else if (Double.compare(that.randomPercentageModifier, this.randomPercentageModifier) != 0) {
                 return false;
             } else {
-                return this.type != that.type ? false : Objects.equals(this.baseDamageRaw, that.baseDamageRaw);
+                return this.type != that.type ? false : Objects.equals(this.baseDamage, that.baseDamage);
             }
         } else {
             return false;
@@ -193,7 +177,7 @@ public class DamageCalculatorWithNumProvider {
     @Override
     public int hashCode() {
         int result = this.type != null ? this.type.hashCode() : 0;
-        result = 31 * result + (this.baseDamageRaw != null ? this.baseDamageRaw.hashCode() : 0);
+        result = 31 * result + (this.baseDamage != null ? Arrays.hashCode(this.baseDamage) : 0);
         long temp = Double.doubleToLongBits(this.sequentialModifierStep);
         result = 31 * result + (int)(temp ^ temp >>> 32);
         temp = Double.doubleToLongBits(this.sequentialModifierMinimum);
@@ -208,7 +192,7 @@ public class DamageCalculatorWithNumProvider {
         return "DamageCalculatorWithNumProvider{type="
                 + this.type
                 + ", baseDamage="
-                + this.baseDamageRaw
+                + this.baseDamage
                 + ", sequentialModifierStep="
                 + this.sequentialModifierStep
                 + ", sequentialModifierMinimum="
@@ -222,6 +206,6 @@ public class DamageCalculatorWithNumProvider {
         DPS,
         ABSOLUTE;
 
-        public static final EnumCodec<DamageCalculatorWithNumProvider.Type> CODEC = new EnumCodec<>(DamageCalculatorWithNumProvider.Type.class);
+        public static final EnumCodec<Type> CODEC = new EnumCodec<>(Type.class);
     }
 }

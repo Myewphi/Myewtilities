@@ -601,7 +601,7 @@ public class DamageEntityWithNumProviderInteraction extends Interaction implemen
                         ? new MyewtilityDamageCalculatorSystems.Sequence()
                         : metaStore.getMetaObject(SEQUENTIAL_HITS);
                 Object2FloatMap<DamageCause> damage = this.scaleByDamageAttribute(
-                        convertElementalCauses(damageCalculator.calculateDamage(this.getRunTime()), context, attackerRef, commandBuffer),
+                        convertElementalCauses(damageCalculator.calculateDamage(this.getRunTime(), context), context, attackerRef, commandBuffer),
                         context,
                         attackerRef,
                         commandBuffer

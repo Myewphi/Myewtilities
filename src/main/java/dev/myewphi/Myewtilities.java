@@ -1,6 +1,7 @@
 package dev.myewphi;
 
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
+import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.builtin.hytalegenerator.assets.props.PropAsset;
 import com.hypixel.hytale.server.core.asset.HytaleAssetStore;
 import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
@@ -70,7 +71,7 @@ public class Myewtilities extends JavaPlugin {
         this.getCodecRegistry(Interaction.CODEC).register("DamageEntityWithNumProvider", DamageEntityWithNumProviderInteraction.class, DamageEntityWithNumProviderInteraction.CODEC);
 
         this.getCodecRegistry(Interaction.CODEC).register("IncrementTest", IncrementInteraction.class, IncrementInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("SendNumberProviderMessage", SendNumberProviderMessage.class, SendNumberProviderMessage.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("SendMessageWithNumProvider", SendNumberProviderMessage.class, SendNumberProviderMessage.CODEC);
 
         this.getCodecRegistry(NumberProvider.CODEC).register("Constant", ConstantNumberProvider.class, ConstantNumberProvider.CODEC);
         this.getCodecRegistry(NumberProvider.CODEC).register("Random", RandomNumberProvider.class, RandomNumberProvider.CODEC);
