@@ -37,7 +37,7 @@ public class ConstantNumberProvider extends NumberProvider {
     }
 
     @Override
-    public double calculate(@NonNullDecl InteractionContext context) {
+    public double calculate(InteractionContext context) {
         return value;
     }
 }

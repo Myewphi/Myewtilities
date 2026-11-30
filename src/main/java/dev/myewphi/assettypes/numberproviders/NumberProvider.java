@@ -1,13 +1,16 @@
 package dev.myewphi.assettypes.numberproviders;
 
 import com.hypixel.hytale.assetstore.AssetExtraInfo;
+import com.hypixel.hytale.assetstore.AssetKeyValidator;
 import com.hypixel.hytale.assetstore.AssetRegistry;
 import com.hypixel.hytale.assetstore.AssetStore;
 import com.hypixel.hytale.assetstore.codec.AssetCodecMapCodec;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.validation.ValidatorCache;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
+import dev.myewphi.assettypes.DamageValueWithNumProvider;
 
 import javax.annotation.Nonnull;
 
@@ -15,6 +18,7 @@ public abstract class NumberProvider implements JsonAssetWithMap<String, Default
 
     public static final String ASSET_PATH = "Asset/NumberProvider";
     private static AssetStore<String, NumberProvider, DefaultAssetMap<String, NumberProvider>> ASSET_STORE;
+    public static final ValidatorCache<String> VALIDATOR_CACHE = new ValidatorCache<>(new AssetKeyValidator<>(NumberProvider::getAssetStore));
 
     protected String id;
     protected AssetExtraInfo.Data data;
@@ -46,5 +50,5 @@ public abstract class NumberProvider implements JsonAssetWithMap<String, Default
         return this.id;
     }
 
-    public abstract double calculate(@Nonnull InteractionContext context);
+    public abstract double calculate(InteractionContext context);
 }

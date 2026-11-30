@@ -53,7 +53,7 @@ public class RandomNumberProvider extends NumberProvider{
     }
 
     @Override
-    public double calculate(@NonNullDecl InteractionContext context) {
+    public double calculate(InteractionContext context) {
 
         if(max == null || min == null){
             return 0;

@@ -31,7 +31,7 @@ public class SendNumberProviderMessage extends SimpleInstantInteraction {
     public static final BuilderCodec<SendNumberProviderMessage> CODEC = BuilderCodec.builder(
                     SendNumberProviderMessage.class, SendNumberProviderMessage::new, SimpleInstantInteraction.CODEC)
             .documentation("Sends a message to chat of a number from a Number Provider, useful for troubleshooting.")
-            .<SendMessageInteraction.Target>appendInherited(
+            .appendInherited(
                     new KeyedCodec<>("Target", TARGET_CODEC), (o, v) -> o.target = v, o -> o.target, (o, p) -> o.target = p.target
             )
             .documentation("The set of players that receive the message.")

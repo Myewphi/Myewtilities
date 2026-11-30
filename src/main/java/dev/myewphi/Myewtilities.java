@@ -8,6 +8,8 @@ import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Int
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.util.Config;
+import dev.myewphi.assettypes.DamageCalculatorWithNumProvider;
+import dev.myewphi.assettypes.DamageValueWithNumProvider;
 import dev.myewphi.assettypes.numberproviders.ConstantNumberProvider;
 import dev.myewphi.assettypes.numberproviders.NumberProvider;
 import dev.myewphi.assettypes.TestAssetType;
@@ -15,11 +17,13 @@ import dev.myewphi.assettypes.numberproviders.RandomNumberProvider;
 import dev.myewphi.commands.ExampleCommand;
 import dev.myewphi.config.ExampleConfig;
 import dev.myewphi.events.ExampleEvent;
-import dev.myewphi.interactions.FixedChangeStatInteraction;
-import dev.myewphi.interactions.FixedStatsConditionInteraction;
+import dev.myewphi.interactions.alternates.DamageEntityWithNumProviderInteraction;
+import dev.myewphi.interactions.alternates.FixedChangeStatInteraction;
+import dev.myewphi.interactions.alternates.FixedStatsConditionInteraction;
 import dev.myewphi.interactions.IncrementInteraction;
 import dev.myewphi.interactions.SendNumberProviderMessage;
 import dev.myewphi.props.ScrambledQueuePropAsset;
+import dev.myewphi.systems.MyewtilityDamageCalculatorSystems;
 
 import javax.annotation.Nonnull;
 
@@ -35,21 +39,23 @@ public class Myewtilities extends JavaPlugin {
 
     @Override
     protected void setup() {
-        config.save();
-        this.getCommandRegistry().registerCommand(new ExampleCommand("example", "An example command"));
-        if (getConfig().get().isEnabledWelcomeMessage()) {
-            this.getEventRegistry().registerGlobal(PlayerReadyEvent.class, ExampleEvent::onPlayerReady);
-        }
+//        config.save();
+//        this.getCommandRegistry().registerCommand(new ExampleCommand("example", "An example command"));
+//        if (getConfig().get().isEnabledWelcomeMessage()) {
+//            this.getEventRegistry().registerGlobal(PlayerReadyEvent.class, ExampleEvent::onPlayerReady);
+//        }
 
+        //DAMAGE VALUE WITH NUM PROVIDER
         this.getAssetRegistry()
                 .register(
-                        HytaleAssetStore.builder(TestAssetType.class, new DefaultAssetMap<>())
-                                .setPath(TestAssetType.ASSET_PATH)
-                                .setCodec(TestAssetType.CODEC)
-                                .setKeyFunction(TestAssetType::getId)
-                                .setReplaceOnRemove(TestAssetType::new)
+                        HytaleAssetStore.builder(DamageValueWithNumProvider.class, new DefaultAssetMap<>())
+                                .setPath(DamageValueWithNumProvider.ASSET_PATH)
+                                .setCodec(DamageValueWithNumProvider.CODEC)
+                                .setKeyFunction(DamageValueWithNumProvider::getId)
                                 .build()
                 );
+
+        //NUMBER PROVIDER
         this.getAssetRegistry()
                 .register(
                         HytaleAssetStore.builder(NumberProvider.class, new DefaultAssetMap<>())
@@ -61,6 +67,8 @@ public class Myewtilities extends JavaPlugin {
 
         this.getCodecRegistry(Interaction.CODEC).register("FixedChangeStat", FixedChangeStatInteraction.class, FixedChangeStatInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("FixedStatsCondition", FixedStatsConditionInteraction.class, FixedStatsConditionInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("DamageEntityWithNumProvider", DamageEntityWithNumProviderInteraction.class, DamageEntityWithNumProviderInteraction.CODEC);
+
         this.getCodecRegistry(Interaction.CODEC).register("IncrementTest", IncrementInteraction.class, IncrementInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("SendNumberProviderMessage", SendNumberProviderMessage.class, SendNumberProviderMessage.CODEC);
 
