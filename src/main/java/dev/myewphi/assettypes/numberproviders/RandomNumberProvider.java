@@ -21,16 +21,16 @@ public class RandomNumberProvider extends NumberProvider{
                     "Returns a random number between two numbers. Minimum and maximum MUST be provided or result will always be zero."
             )
             .append(
-                    new KeyedCodec<>("Maximum", NumberProvider.CODEC),
-                    (o, v) -> o.max = v,
-                    o -> o.max
+                    new KeyedCodec<>("Maximum", NumberProvider.CHILD_ASSET_CODEC),
+                    (o, v) -> o.maxId = v,
+                    o -> o.maxId
             )
             .documentation("Exclusive maximum. If RoundToInt is true then maxmimum can be considered inclusive.")
             .add()
             .append(
-                    new KeyedCodec<>("Minimum", NumberProvider.CODEC),
-                    (o, v) -> o.min = v,
-                    o -> o.min
+                    new KeyedCodec<>("Minimum", NumberProvider.CHILD_ASSET_CODEC),
+                    (o, v) -> o.minId = v,
+                    o -> o.minId
             )
             .documentation("Inclusive minimum. Must be less than maximum or result will always be maximum.")
             .add()
@@ -43,7 +43,9 @@ public class RandomNumberProvider extends NumberProvider{
             .add()
             .build();
 
+    String maxId;
     NumberProvider max = null;
+    String minId;
     NumberProvider min = null;
     boolean roundToInt = false;
 
@@ -55,12 +57,12 @@ public class RandomNumberProvider extends NumberProvider{
     @Override
     public double calculate(InteractionContext context) {
 
-        if(max == null || min == null){
+        if(maxId == null || minId == null){
             return 0;
         }
 
-        double cMax = max.calculate(context);
-        double cMin = min.calculate(context);
+        double cMax = NumberProvider.getAssetMap().getAsset(maxId).calculate(context);
+        double cMin = NumberProvider.getAssetMap().getAsset(minId).calculate(context);
 
         if(cMin >= cMax){
             return cMax;

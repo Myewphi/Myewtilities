@@ -5,6 +5,7 @@ import com.hypixel.hytale.assetstore.AssetKeyValidator;
 import com.hypixel.hytale.assetstore.AssetRegistry;
 import com.hypixel.hytale.assetstore.AssetStore;
 import com.hypixel.hytale.assetstore.codec.AssetCodecMapCodec;
+import com.hypixel.hytale.assetstore.codec.ContainedAssetCodec;
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
 import com.hypixel.hytale.assetstore.map.JsonAssetWithMap;
 import com.hypixel.hytale.codec.Codec;
@@ -29,6 +30,8 @@ public abstract class NumberProvider implements JsonAssetWithMap<String, Default
             (t, k) -> t.id = k, t -> t.id,
             (t, data) -> t.data = data, t -> t.data
     );
+    @Nonnull
+    public static final Codec<String> CHILD_ASSET_CODEC = new ContainedAssetCodec<>(NumberProvider.class, CODEC);
 
     @Nonnull
     public static AssetStore<String, NumberProvider, DefaultAssetMap<String, NumberProvider>> getAssetStore() {
@@ -37,6 +40,9 @@ public abstract class NumberProvider implements JsonAssetWithMap<String, Default
         }
 
         return ASSET_STORE;
+    }
+    public static DefaultAssetMap<String, NumberProvider> getAssetMap() {
+        return (DefaultAssetMap<String, NumberProvider>)getAssetStore().getAssetMap();
     }
 
     public NumberProvider() {

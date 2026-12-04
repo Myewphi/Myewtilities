@@ -1,30 +1,24 @@
 package dev.myewphi;
 
 import com.hypixel.hytale.assetstore.map.DefaultAssetMap;
-import com.hypixel.hytale.assetstore.map.IndexedLookupTableAssetMap;
 import com.hypixel.hytale.builtin.hytalegenerator.assets.props.PropAsset;
 import com.hypixel.hytale.server.core.asset.HytaleAssetStore;
-import com.hypixel.hytale.server.core.event.events.player.PlayerReadyEvent;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.config.Interaction;
 import com.hypixel.hytale.server.core.plugin.JavaPlugin;
 import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.util.Config;
-import dev.myewphi.assettypes.DamageCalculatorWithNumProvider;
 import dev.myewphi.assettypes.DamageValueWithNumProvider;
 import dev.myewphi.assettypes.numberproviders.ConstantNumberProvider;
+import dev.myewphi.assettypes.numberproviders.MetadataNumberProvider;
 import dev.myewphi.assettypes.numberproviders.NumberProvider;
-import dev.myewphi.assettypes.TestAssetType;
 import dev.myewphi.assettypes.numberproviders.RandomNumberProvider;
-import dev.myewphi.commands.ExampleCommand;
 import dev.myewphi.config.ExampleConfig;
-import dev.myewphi.events.ExampleEvent;
+import dev.myewphi.interactions.ChangeMetadataWithNumProvider;
 import dev.myewphi.interactions.alternates.DamageEntityWithNumProviderInteraction;
 import dev.myewphi.interactions.alternates.FixedChangeStatInteraction;
 import dev.myewphi.interactions.alternates.FixedStatsConditionInteraction;
-import dev.myewphi.interactions.IncrementInteraction;
 import dev.myewphi.interactions.SendNumberProviderMessage;
 import dev.myewphi.props.ScrambledQueuePropAsset;
-import dev.myewphi.systems.MyewtilityDamageCalculatorSystems;
 
 import javax.annotation.Nonnull;
 
@@ -69,12 +63,12 @@ public class Myewtilities extends JavaPlugin {
         this.getCodecRegistry(Interaction.CODEC).register("FixedChangeStat", FixedChangeStatInteraction.class, FixedChangeStatInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("FixedStatsCondition", FixedStatsConditionInteraction.class, FixedStatsConditionInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("DamageEntityWithNumProvider", DamageEntityWithNumProviderInteraction.class, DamageEntityWithNumProviderInteraction.CODEC);
-
-        this.getCodecRegistry(Interaction.CODEC).register("IncrementTest", IncrementInteraction.class, IncrementInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("SendMessageWithNumProvider", SendNumberProviderMessage.class, SendNumberProviderMessage.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("ChangeMetadataWithNumProvider", ChangeMetadataWithNumProvider.class, ChangeMetadataWithNumProvider.CODEC);
 
         this.getCodecRegistry(NumberProvider.CODEC).register("Constant", ConstantNumberProvider.class, ConstantNumberProvider.CODEC);
         this.getCodecRegistry(NumberProvider.CODEC).register("Random", RandomNumberProvider.class, RandomNumberProvider.CODEC);
+        this.getCodecRegistry(NumberProvider.CODEC).register("Metadata", MetadataNumberProvider.class, MetadataNumberProvider.CODEC);
 
         this.getCodecRegistry(PropAsset.CODEC).register("ScrambledQueue", ScrambledQueuePropAsset.class, ScrambledQueuePropAsset.CODEC);
     }

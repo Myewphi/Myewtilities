@@ -5,6 +5,7 @@ import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.EnumCodec;
 import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
+import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
@@ -37,10 +38,10 @@ public class SendNumberProviderMessage extends SimpleInstantInteraction {
             .documentation("The set of players that receive the message.")
             .add()
             .appendInherited(
-                    new KeyedCodec<>("NumberProvider", NumberProvider.CODEC),
-                    (o, v) -> o.numberProvider = v,
-                    o -> o.numberProvider,
-                    (interaction, parent) -> interaction.numberProvider = parent.numberProvider
+                    new KeyedCodec<>("NumberProvider", NumberProvider.CHILD_ASSET_CODEC),
+                    (o, v) -> o.numberProviderId = v,
+                    o -> o.numberProviderId,
+                    (interaction, parent) -> interaction.numberProviderId = parent.numberProviderId
             )
             .documentation("Number to send as message")
             .add()
@@ -48,17 +49,24 @@ public class SendNumberProviderMessage extends SimpleInstantInteraction {
 
     @Nonnull
     private SendMessageInteraction.Target target = SendMessageInteraction.Target.Owner;
-    protected NumberProvider numberProvider = null;
+    protected String numberProviderId = null;
 
     @Override
     protected void firstRun(@NonNullDecl InteractionType type, @NonNullDecl InteractionContext context, @NonNullDecl CooldownHandler cooldown) {
         CommandBuffer<EntityStore> commandBuffer = context.getCommandBuffer();
         assert commandBuffer != null;
 
-        if(numberProvider == null){
+        System.out.println("TEST FOUR");
+
+        if(numberProviderId == null){
+            context.getState().state = InteractionState.Failed;
             return;
         }
+        NumberProvider numberProvider = NumberProvider.getAssetMap().getAsset(numberProviderId);
+
         Message message = Message.raw(String.valueOf(numberProvider.calculate(context)));
+
+        System.out.println("TEST FIVE");
 
         switch (this.target) {
             case Universe:
